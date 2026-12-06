@@ -1,37 +1,18 @@
-# Publish this package to your own GitHub account
+# Publication status
 
-This project should be published as an **independent public repository**, not as a write to the upstream repository and not as a claim of an official fork.
+This repository is already published as a public, independently maintained repository:
 
-Suggested repository name:
+- Repository: [EricinUNSW/kuda-vulkan-community-validation](https://github.com/EricinUNSW/kuda-vulkan-community-validation)
+- Upstream target: [MisaZhu/ewokos.projects](https://github.com/MisaZhu/ewokos.projects)
+- Pinned KUDA baseline used by the P5 scripts: `10ad462790b4ad101bee3f07a3b177040aaf855a`
 
-`kuda-vulkan-community-validation`
+Do **not** create a second repository or follow the initial-push commands from earlier drafts of this file.
 
-Suggested description:
+## Public review requests
 
-`AI-assisted experimental Linux Vulkan BSP and P5-26 multi-region D2D patchset for MisaZhu/ewokos.projects KUDA; independent, pinned to upstream 10ad462, seeking community validation.`
+- [Issue #1 — P5-26 batched multi-region D2D review](https://github.com/EricinUNSW/kuda-vulkan-community-validation/issues/1)
+- [Issue #2 — P5-01–P5-10 Vulkan backend review](https://github.com/EricinUNSW/kuda-vulkan-community-validation/issues/2)
 
-## Create the empty repository
+The repository is not an official fork, is not maintained by the upstream author, and has not been endorsed or integrated by the upstream project. No upstream write access was used or assumed.
 
-1. Open <https://github.com/new> while signed in to your own GitHub account.
-2. Set the repository name to `kuda-vulkan-community-validation`.
-3. Set visibility to **Public** so the upstream maintainer and wider community can review it.
-4. Do not initialize it with a README, `.gitignore`, or license; this package already contains those files.
-5. Create the repository.
-
-## Push this package
-
-After extracting the ZIP archive, run these commands from the extracted `kuda-community-validation` directory. Replace `YOUR_GITHUB_LOGIN` with your own login:
-
-```bash
-git init -b main
-git add .
-git commit -m "Initial AI-assisted KUDA Vulkan community validation patchset"
-git remote add origin https://github.com/YOUR_GITHUB_LOGIN/kuda-vulkan-community-validation.git
-git push -u origin main
-```
-
-The commit will be authored by the Git identity configured on your computer. The AI authorship disclosure is in `AI_DISCLOSURE.md` and the README; no fake ChatGPT GitHub account or invented co-author email is used.
-
-## First public validation request
-
-After pushing, create an issue titled `Request for independent validation of P5-26 multi-region D2D` and paste the contents of `docs/VALIDATION-REQUEST.md`. This invites independent testers without implying upstream approval.
+For future changes, clone this repository, make changes on a branch, run the relevant tests, update the evidence/limitations documentation, and submit a pull request to this repository. Any proposal to the upstream KUDA project should be made separately and only after review.
