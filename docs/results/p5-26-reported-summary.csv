@@ -1,0 +1,7 @@
+device,heads,dim,tokens,gpu_calls_total_us,gpu_regions_total_us,total_speedup_x,gpu_calls_migration_us,gpu_regions_migration_us,migration_speedup_x,evidence_status
+NVIDIA,1,16,9,976,762,1.28,412,218,1.89,reported_in_maintainer_technical_report
+NVIDIA,4,64,65,10600,6750,1.57,4550,1170,3.88,reported_in_maintainer_technical_report
+NVIDIA,8,128,127,41070,27290,1.51,11410,1990,5.74,reported_in_maintainer_technical_report
+AMD,1,16,9,1065,734,1.45,412,118,3.49,reported_in_maintainer_technical_report
+AMD,4,64,65,15140,10290,1.47,5840,867,6.74,reported_in_maintainer_technical_report
+AMD,8,128,127,88460,78060,1.13,12280,1830,6.70,reported_in_maintainer_technical_report

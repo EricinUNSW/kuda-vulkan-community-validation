@@ -1,0 +1,100 @@
+--- a/backend_gpu_d2d.c
++++ b/backend_regions.c
+@@ -8,6 +8,7 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include "shader_images.h"
++#include "d2d_regions_api.h"
+ 
+ #define MAX_DEV 32
+ static VkInstance instance;
+@@ -466,8 +467,8 @@
+  * ranges that cannot be encoded as a Vulkan VkBufferCopy.
+  */
+ static CUresult d2d_gpu_submit(struct context *c,
+-    VkBuffer dst_buffer,VkDeviceSize dst_offset,
+-    VkBuffer src_buffer,VkDeviceSize src_offset,size_t bytes) {
++    VkBuffer dst_buffer,VkBuffer src_buffer,
++    const VkBufferCopy *regions,uint32_t region_count) {
+     CUresult r=KUDA_SUCCESS;
+     if(!c->cached_command_pool) {
+         VkCommandPoolCreateInfo info={.sType=VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,
+@@ -500,8 +501,7 @@
+     vkCmdPipelineBarrier(cmd,
+         VK_PIPELINE_STAGE_HOST_BIT|VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT|VK_PIPELINE_STAGE_TRANSFER_BIT,
+         VK_PIPELINE_STAGE_TRANSFER_BIT,0,1,&before,0,NULL,0,NULL);
+-    VkBufferCopy region={.srcOffset=src_offset,.dstOffset=dst_offset,.size=(VkDeviceSize)bytes};
+-    vkCmdCopyBuffer(cmd,src_buffer,dst_buffer,1,&region);
++    vkCmdCopyBuffer(cmd,src_buffer,dst_buffer,region_count,regions);
+     VkMemoryBarrier after={.sType=VK_STRUCTURE_TYPE_MEMORY_BARRIER,
+         .srcAccessMask=VK_ACCESS_TRANSFER_WRITE_BIT,
+         .dstAccessMask=VK_ACCESS_HOST_READ_BIT|VK_ACCESS_SHADER_READ_BIT|VK_ACCESS_SHADER_WRITE_BIT};
+@@ -520,6 +520,53 @@
+     if(r!=KUDA_SUCCESS) (void)vkDeviceWaitIdle(c->device);
+     return r;
+ }
++/* P5-26: validate a vector of source/destination regions up front, then
++ * execute CPU copies or one GPU command with count VkBufferCopy regions.
++ * The ordinary kuMemcpyDtoD remains unchanged and synchronous.
++ */
++CUresult kuda_vk_d2d_regions(CUcontext ctx,CUdeviceptr dst_base,
++    CUdeviceptr src_base,const kuda_vk_d2d_region *regions,size_t count) {
++    if(!kuda_ctx_live(ctx) || kuda_ctx_current!=ctx)
++        return KUDA_ERROR_INVALID_CONTEXT;
++    if(ctx->be->memcpy_h2d!=h2d) return KUDA_ERROR_NOT_SUPPORTED;
++    if(!regions || count==0u || count>256u) return KUDA_ERROR_INVALID_VALUE;
++    struct context *c=ctx->be_priv;
++    if(c->batch_open) return KUDA_ERROR_INVALID_VALUE;
++    const char *mode=getenv("KUDA_D2D_MODE");
++    if(mode && strcmp(mode,"cpu") && strcmp(mode,"gpu"))
++        return KUDA_ERROR_INVALID_VALUE;
++    struct allocation *dst=find_range(ctx,dst_base,1u);
++    struct allocation *src=find_range(ctx,src_base,1u);
++    if(!dst || !src || dst->base!=dst_base || src->base!=src_base)
++        return KUDA_ERROR_INVALID_VALUE;
++    if(dst==src) return KUDA_ERROR_NOT_SUPPORTED;
++    VkBufferCopy copies[256];
++    size_t total=0;
++    for(size_t i=0;i<count;i++) {
++        const size_t so=regions[i].src_offset,doff=regions[i].dst_offset;
++        const size_t n=regions[i].bytes;
++        if(!n || ((so|doff|n)&3u) || so>src->size || n>src->size-so ||
++           doff>dst->size || n>dst->size-doff || n>SIZE_MAX-total)
++            return KUDA_ERROR_INVALID_VALUE;
++        for(size_t j=0;j<i;j++) {
++            const size_t p=regions[j].dst_offset, pn=regions[j].bytes;
++            if(doff<p+pn && p<doff+n) return KUDA_ERROR_INVALID_VALUE;
++        }
++        total+=n;
++        copies[i]=(VkBufferCopy){.srcOffset=(VkDeviceSize)so,
++            .dstOffset=(VkDeviceSize)doff,.size=(VkDeviceSize)n};
++    }
++    const int gpu_mode=mode && !strcmp(mode,"gpu");
++    if(getenv("KUDA_D2D_TRACE"))
++        fprintf(stderr,"[KUDA D2D] mode=%s route=regions_%s count=%zu bytes=%zu\n",
++            mode?mode:"cpu",gpu_mode?"gpu":"cpu",count,total);
++    if(gpu_mode) return d2d_gpu_submit(c,dst->buffer,src->buffer,copies,(uint32_t)count);
++    for(size_t i=0;i<count;i++)
++        memmove(dst->mapped+regions[i].dst_offset,
++                src->mapped+regions[i].src_offset,regions[i].bytes);
++    return KUDA_SUCCESS;
++}
++
+ static CUresult d2d(CUcontext ctx, CUdeviceptr d, CUdeviceptr s, size_t n) {
+     struct context *c=ctx->be_priv;
+     if(c->batch_open) {
+@@ -539,9 +586,11 @@
+     if(getenv("KUDA_D2D_TRACE"))
+         fprintf(stderr,"[KUDA D2D] mode=%s route=%s bytes=%zu src_off=%zu dst_off=%zu\n",
+             mode?mode:"cpu",can_gpu?"gpu":"cpu",n,src_off,dst_off);
+-    if(can_gpu)
+-        return d2d_gpu_submit(c,dst->buffer,(VkDeviceSize)dst_off,
+-                              src->buffer,(VkDeviceSize)src_off,n);
++    if(can_gpu) {
++        VkBufferCopy one={.srcOffset=(VkDeviceSize)src_off,
++            .dstOffset=(VkDeviceSize)dst_off,.size=(VkDeviceSize)n};
++        return d2d_gpu_submit(c,dst->buffer,src->buffer,&one,1u);
++    }
+     memmove(dst->mapped+dst_off,src->mapped+src_off,n);
+     return KUDA_SUCCESS;
+ }

@@ -1,0 +1,37 @@
+--- a/backend_attention.c
++++ b/backend_packed.c
+@@ -619,9 +619,31 @@
+         if(elements[i]>UINT32_MAX || elements[i]>SIZE_MAX/4)return KUDA_ERROR_INVALID_VALUE;
+         size_t bytes=(size_t)elements[i]*4;
+         a[i]=find_range(ctx,p[i],bytes);if(!a[i])return KUDA_ERROR_INVALID_VALUE;
+-        if(p[i]!=a[i]->base)return KUDA_ERROR_NOT_SUPPORTED;
+-        for(unsigned j=0;j<i;j++)if(a[i]==a[j])return KUDA_ERROR_NOT_SUPPORTED;
+-        infos[i]=(VkDescriptorBufferInfo){.buffer=a[i]->buffer,.offset=0,.range=bytes};
++        /* P5-23: keep the legacy seven-kernel ABI strict. Only the two
++         * trusted Attention kernels may bind aligned subregions of an
++         * allocation and reuse one VkBuffer for disjoint descriptors. */
++        const int attention=(abi->kind==OP_KV_APPEND || abi->kind==OP_ATTN_SHARED);
++        const VkDeviceSize offset=(VkDeviceSize)(p[i]-a[i]->base);
++        if(!attention && offset!=0u)return KUDA_ERROR_NOT_SUPPORTED;
++        if(attention) {
++            VkDeviceSize alignment=(VkDeviceSize)
++                gpu[ctx->dev].prop.limits.minStorageBufferOffsetAlignment;
++            if(!alignment)alignment=1u;
++            if((offset & 3u)!=0u || (offset % alignment)!=0u)
++                return KUDA_ERROR_INVALID_VALUE;
++        }
++        for(unsigned j=0;j<i;j++)if(a[i]==a[j]) {
++            if(!attention)return KUDA_ERROR_NOT_SUPPORTED;
++            /* Same allocation is legal when the actual shader ranges do
++             * not overlap. Overflow is impossible after find_range. */
++            const VkDeviceSize prev_begin=infos[j].offset;
++            const VkDeviceSize prev_end=prev_begin+infos[j].range;
++            const VkDeviceSize curr_end=offset+(VkDeviceSize)bytes;
++            if(offset<prev_end && prev_begin<curr_end)
++                return KUDA_ERROR_INVALID_VALUE;
++        }
++        infos[i]=(VkDescriptorBufferInfo){
++            .buffer=a[i]->buffer,.offset=offset,.range=(VkDeviceSize)bytes};
+     }
+     if(c->batch_open) return batch_record(c,m,abi,infos,scalar,cfg->grid[0]);
+     CUresult r=KUDA_SUCCESS;

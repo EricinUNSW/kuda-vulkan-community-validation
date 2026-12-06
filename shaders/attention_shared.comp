@@ -1,0 +1,67 @@
+#version 450
+// P5-20: single-head FP32 causal incremental attention, one workgroup per token.
+// All threads cooperatively compute a single score/softmax vector, then
+// consume the same normalized weights to produce independent output channels.
+// ABI matches P5-19: six storage bindings and four uint32 push constants.
+layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
+layout(set=0, binding=0, std430) readonly buffer QInput { float q_input[]; };
+layout(set=0, binding=3, std430) readonly buffer KCache { float k_cache[]; };
+layout(set=0, binding=4, std430) readonly buffer VCache { float v_cache[]; };
+layout(set=0, binding=5, std430) writeonly buffer Output { float output_values[]; };
+layout(push_constant) uniform Params {
+    uint dim;
+    uint token;
+    uint capacity;
+    uint reserved;
+} p;
+
+const uint LANES = 64u;
+const uint MAX_SEQUENCE = 128u;
+const uint MAX_HEAD_DIM = 128u;
+shared float weights[MAX_SEQUENCE];
+shared float weight_sum;
+
+void main() {
+    // This return is workgroup-uniform. No invocation can skip a barrier
+    // while other invocations in the same workgroup are waiting for it.
+    if (p.dim == 0u || p.dim > MAX_HEAD_DIM ||
+        p.token >= p.capacity || p.token >= MAX_SEQUENCE) return;
+
+    uint lane = gl_LocalInvocationID.x;
+    float scale = inversesqrt(float(p.dim));
+
+    // Each history position is owned by exactly one lane; the score is
+    // calculated once per token instead of once for every output channel.
+    for (uint t = lane; t <= p.token; t += LANES) {
+        float dot = 0.0;
+        for (uint d = 0u; d < p.dim; ++d) {
+            dot += q_input[p.token * p.dim + d] * k_cache[t * p.dim + d];
+        }
+        weights[t] = dot * scale;
+    }
+    barrier();
+
+    // One lane calculates stable softmax; weights are shared by all lanes.
+    if (lane == 0u) {
+        float maximum = -3.402823466e38;
+        for (uint t = 0u; t <= p.token; ++t)
+            maximum = max(maximum, weights[t]);
+        float sum = 0.0;
+        for (uint t = 0u; t <= p.token; ++t) {
+            float w = exp(weights[t] - maximum);
+            weights[t] = w;
+            sum += w;
+        }
+        weight_sum = sum;
+    }
+    barrier();
+
+    // One workgroup covers all channels, including dim=128 (two channels
+    // per lane). The output channels are independent writes.
+    for (uint j = lane; j < p.dim; j += LANES) {
+        float numerator = 0.0;
+        for (uint t = 0u; t <= p.token; ++t)
+            numerator += weights[t] * v_cache[t * p.dim + j];
+        output_values[p.token * p.dim + j] = numerator / weight_sum;
+    }
+}

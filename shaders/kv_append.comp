@@ -1,0 +1,21 @@
+#version 450
+// P5-19: append exactly one token to an FP32 K/V cache.
+// Buffer layouts: [tokens, head_dim], row-major. One attention head.
+layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
+layout(set=0,binding=1,std430) readonly buffer KInput { float k_input[]; };
+layout(set=0,binding=2,std430) readonly buffer VInput { float v_input[]; };
+layout(set=0,binding=3,std430) buffer KCache { float k_cache[]; };
+layout(set=0,binding=4,std430) buffer VCache { float v_cache[]; };
+layout(push_constant) uniform Params {
+    uint dim;
+    uint token;
+    uint capacity;
+    uint reserved;
+} p;
+void main() {
+    uint j = gl_GlobalInvocationID.x;
+    if (j >= p.dim || p.token >= p.capacity) return;
+    uint index = p.token * p.dim + j;
+    k_cache[index] = k_input[index];
+    v_cache[index] = v_input[index];
+}
