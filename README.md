@@ -21,7 +21,20 @@ The main contribution in this snapshot is the P5-26 synchronous multi-region D2D
 - `scripts/build-and-test.sh` — fetches the pinned upstream KUDA core into a local build directory, builds it with the host compiler, then builds and runs the focused tests.
 - `scripts/run-benchmark.sh` — repeatable two-round A/B/B/A benchmark runner; outputs raw logs and CSV summaries.
 
-Supporting P5-21B/P5-23 test sources, shader source/SPIR-V, and historical patches are included for context. The P5-26 path is the focus; older experiments are not all wired into the default test runner.
+Supporting P5-21B/P5-23 test sources, shader source/SPIR-V, and historical patches are included for context. The P5-26 path remains the focus of the executable clean-room test runner; earlier P5-01–P5-10 experiments are archived separately as historical source-generation and validation scripts, not wired into that runner.
+
+## Additional archive: P5-01–P5-10 Vulkan backend bring-up
+
+The repository now also includes the earlier KUDA Vulkan backend work:
+
+- [P5-01–P5-10 technical report](docs/P5-01-10-TECHNICAL-REVIEW.md)
+- [Evidence and reproducibility matrix](docs/P5-01-10-EVIDENCE-MATRIX.md)
+- [VUDA prior-art comparison](docs/P5-01-10-PRIOR-ART.md)
+- [Archived phase scripts](experiments/)
+
+The strongest P5-specific contributions are the KUDA backend-provider integration (P5-02), GPU-resident multi-operator execution (P5-03/P5-04), and experimental synchronous grouped submission (P5-09). The archive also preserves the validation and optimization experiments. It does **not** claim that P5-06–P5-10 produced proven speedups: the final logs/CSVs were not retained in the reviewed materials.
+
+The P5-01–P5-10 scripts are historical experiment artifacts, not a fresh-clone reproduction suite. Several depend on workstation paths and previous phase output directories; P5-01 also references a host-build patch that is not included. These limitations are documented rather than hidden.
 
 ## Main technical idea
 
