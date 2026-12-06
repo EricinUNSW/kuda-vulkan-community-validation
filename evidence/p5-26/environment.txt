@@ -1,0 +1,43 @@
+# P5-26 execution environment (sanitized)
+
+Captured: 2026-12-06T21:19:22+08:00
+
+## Host
+
+- OS: Ubuntu 22.04.5 LTS (Jammy Jellyfish)
+- Kernel: Linux 6.8.0-149-generic, x86_64
+- CPU: AMD Ryzen 9 7945HX with Radeon Graphics, 16 cores / 32 threads
+
+## Vulkan devices reported by `vulkaninfo --summary`
+
+- NVIDIA discrete GPU: NVIDIA GeForce RTX 4070 Laptop GPU, 8,188 MiB VRAM
+  - NVIDIA driver: 595.99.02
+  - Vulkan API: 1.4.329
+  - Driver: NVIDIA proprietary
+- AMD integrated GPU: reported by RADV as `AMD Unknown (RADV RAPHAEL_MENDOCINO)`
+  - PCI vendor/device ID: `1002:164e`
+  - Mesa RADV: `23.2.1-1ubuntu3.1~22.04.4`
+  - Vulkan API: 1.3.255
+- Software Vulkan device also present: llvmpipe (LLVM 15.0.7); not identified as a benchmark target.
+
+## Vulkan runtime
+
+- Vulkan instance version: 1.3.204
+- Khronos Validation Layer: 1.3.204 (installed)
+- `vulkaninfo` emitted this loader warning: `terminator_CreateInstance: Failed to CreateInstance in ICD 1. Skipping ICD.`
+- The same `vulkaninfo` invocation nevertheless enumerated the RADV device, NVIDIA device, and llvmpipe.
+
+## Build and shader tools
+
+- GCC: 12.3.0
+- glslang: 11.8.0
+- SPIRV-Tools: 2022.2-dev
+
+## Experiment provenance
+
+- P5-26 runner (`kuda-p5-26.sh`) SHA-256: `c57e2587dcd23dc2bc89e4065e651eeff4afc07a40e31a5cc9b9b70e69e81d5e`
+- Repository commit present at capture time: `d05f848` (`Initial AI-assisted KUDA Vulkan community validation patchset`)
+
+## Redactions
+
+The machine hostname, local username, home-directory paths, PCI bus address, and device/driver UUIDs have been omitted. Hardware models, driver versions, Vulkan device names, and tool versions are retained because they are relevant to reproducing and interpreting the experiment.
