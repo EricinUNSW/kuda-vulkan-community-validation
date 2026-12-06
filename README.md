@@ -32,6 +32,7 @@ The repository now also includes the earlier KUDA Vulkan backend work:
 - [Sanitized P5-05 validation/sanitizer run excerpt](evidence/p5-01-10/P5-05-RUN-EXCERPT.md)
 - [VUDA prior-art comparison](docs/P5-01-10-PRIOR-ART.md)
 - [Archived phase scripts](experiments/)
+- [Public request for adversarial review — Issue #2](https://github.com/EricinUNSW/kuda-vulkan-community-validation/issues/2)
 
 The strongest P5-specific contributions are the KUDA backend-provider integration (P5-02), GPU-resident multi-operator execution (P5-03/P5-04), and experimental synchronous grouped submission (P5-09). The archive also preserves the validation and optimization experiments. It does **not** claim that P5-06–P5-10 produced proven speedups: the final logs/CSVs were not retained in the reviewed materials.
 
