@@ -29,6 +29,7 @@ The repository now also includes the earlier KUDA Vulkan backend work:
 
 - [P5-01–P5-10 technical report](docs/P5-01-10-TECHNICAL-REVIEW.md)
 - [Evidence and reproducibility matrix](docs/P5-01-10-EVIDENCE-MATRIX.md)
+- [Sanitized P5-05 validation/sanitizer run excerpt](evidence/p5-01-10/P5-05-RUN-EXCERPT.md)
 - [VUDA prior-art comparison](docs/P5-01-10-PRIOR-ART.md)
 - [Archived phase scripts](experiments/)
 
