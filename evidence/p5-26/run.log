@@ -1,0 +1,151 @@
+RUN_DIR=[REDACTED_HOME]/kuda-lab/build/p5-26.WLlgkN
+REFERENCE=[REDACTED_HOME]/kuda-lab/build/p5-25.LlPPdZ
+
+========== PIN P5-25 INPUTS =========
+[PASS] six byte-exact P5-25 backend/test/shader source inputs
+
+========== GENERATE SYNC VECTORIZED D2D EXTENSION =========
+backend sha 96de1f6c820e3c9281b58f6c9f92916623d25e9bd837ea1feff44f2903442723 len 51611
+online sha aa2fe1a0f96ac93b23f8fc78575efe103a6017f627190835877f834e440d339d len 14762
+[PASS] four generated sources match strict preflight SHA-256
+
+========== STRICT NATIVE GCC BUILD AND LINK =========
+[PASS] new Vulkan backend + 12 GPU programs + two CPU regressions compile/link with -Werror
+
+========== CPU BASELINE =========
+[PASS] Device initialization
+KUDA API version: 12000
+Device count: 1
+Device name: EwokOS KUDA sim (CPU)
+[PASS] Context creation
+[PASS] Device memory allocation
+[PASS] Host-to-device copy
+[PASS] Module and function loading
+[PASS] Kernel launch and synchronization
+[PASS] VectorAdd: 257/257 correct
+[PASS] Resource cleanup
+========== ALL SMOKE TESTS PASSED ==========
+[PASS] Initialization and context
+[PASS] Memory accounting and bounds
+[PASS] Stream and event: 0.001188 ms
+[PASS] Invalid module and kernel
+[PASS] Context resource cleanup
+TOTAL CHECKS PASSED: 131
+
+========== NEW MULTIREGION D2D ABI + OLD SCALAR D2D EDGES =========
+[PASS] NVIDIA mode=cpu test_d2d_regions full-byte reference + guard/negative checks + VVL
+[PASS] NVIDIA mode=cpu test_d2d_edges full-byte reference + guard/negative checks + VVL
+[PASS] NVIDIA mode=gpu test_d2d_regions full-byte reference + guard/negative checks + VVL
+[PASS] NVIDIA mode=gpu test_d2d_edges full-byte reference + guard/negative checks + VVL
+[PASS] AMD mode=cpu test_d2d_regions full-byte reference + guard/negative checks + VVL
+[PASS] AMD mode=cpu test_d2d_edges full-byte reference + guard/negative checks + VVL
+[PASS] AMD mode=gpu test_d2d_regions full-byte reference + guard/negative checks + VVL
+[PASS] AMD mode=gpu test_d2d_edges full-byte reference + guard/negative checks + VVL
+
+========== ORIGINAL NINE-OP GPU REGRESSION =========
+[PASS] NVIDIA original test_vulkan
+[PASS] NVIDIA original test_chain
+[PASS] NVIDIA original test_transformer
+[PASS] NVIDIA original test_isolation
+[PASS] NVIDIA original test_reuse_lifecycle
+[PASS] NVIDIA original test_policy
+[PASS] NVIDIA original test_batch
+[PASS] NVIDIA original readback_test
+[PASS] NVIDIA original attention sync
+[PASS] NVIDIA original attention grouped
+[PASS] AMD original test_vulkan
+[PASS] AMD original test_chain
+[PASS] AMD original test_transformer
+[PASS] AMD original test_isolation
+[PASS] AMD original test_reuse_lifecycle
+[PASS] AMD original test_policy
+[PASS] AMD original test_batch
+[PASS] AMD original readback_test
+[PASS] AMD original attention sync
+[PASS] AMD original attention grouped
+
+========== FOUR COPY MODES FULL ONLINE-GROW VALIDATION =========
+[PASS] NVIDIA cpu_calls 27 online growth cases, FP64, cache and guard checks, VVL
+[PASS] NVIDIA gpu_calls 27 online growth cases, FP64, cache and guard checks, VVL
+[PASS] NVIDIA cpu_regions 27 online growth cases, FP64, cache and guard checks, VVL
+[PASS] NVIDIA gpu_regions 27 online growth cases, FP64, cache and guard checks, VVL
+[PASS] AMD cpu_calls 27 online growth cases, FP64, cache and guard checks, VVL
+[PASS] AMD gpu_calls 27 online growth cases, FP64, cache and guard checks, VVL
+[PASS] AMD cpu_regions 27 online growth cases, FP64, cache and guard checks, VVL
+[PASS] AMD gpu_regions 27 online growth cases, FP64, cache and guard checks, VVL
+
+========== SAME BINARY FOUR-WAY TWO-ROUND CROSSOVER =========
+[BENCH] NVIDIA round=1 pass=1 route=cpu_calls
+[BENCH] NVIDIA round=1 pass=2 route=gpu_calls
+[BENCH] NVIDIA round=1 pass=3 route=cpu_regions
+[BENCH] NVIDIA round=1 pass=4 route=gpu_regions
+[BENCH] NVIDIA round=1 pass=5 route=gpu_regions
+[BENCH] NVIDIA round=1 pass=6 route=cpu_regions
+[BENCH] NVIDIA round=1 pass=7 route=gpu_calls
+[BENCH] NVIDIA round=1 pass=8 route=cpu_calls
+[BENCH] NVIDIA round=2 pass=1 route=gpu_regions
+[BENCH] NVIDIA round=2 pass=2 route=cpu_regions
+[BENCH] NVIDIA round=2 pass=3 route=gpu_calls
+[BENCH] NVIDIA round=2 pass=4 route=cpu_calls
+[BENCH] NVIDIA round=2 pass=5 route=cpu_calls
+[BENCH] NVIDIA round=2 pass=6 route=gpu_calls
+[BENCH] NVIDIA round=2 pass=7 route=cpu_regions
+[BENCH] NVIDIA round=2 pass=8 route=gpu_regions
+[BENCH] AMD round=1 pass=1 route=cpu_calls
+[BENCH] AMD round=1 pass=2 route=gpu_calls
+[BENCH] AMD round=1 pass=3 route=cpu_regions
+[BENCH] AMD round=1 pass=4 route=gpu_regions
+[BENCH] AMD round=1 pass=5 route=gpu_regions
+[BENCH] AMD round=1 pass=6 route=cpu_regions
+[BENCH] AMD round=1 pass=7 route=gpu_calls
+[BENCH] AMD round=1 pass=8 route=cpu_calls
+[BENCH] AMD round=2 pass=1 route=gpu_regions
+[BENCH] AMD round=2 pass=2 route=cpu_regions
+[BENCH] AMD round=2 pass=3 route=gpu_calls
+[BENCH] AMD round=2 pass=4 route=cpu_calls
+[BENCH] AMD round=2 pass=5 route=cpu_calls
+[BENCH] AMD round=2 pass=6 route=gpu_calls
+[BENCH] AMD round=2 pass=7 route=cpu_regions
+[BENCH] AMD round=2 pass=8 route=gpu_regions
+
+========== D2D BATCHED REGIONS: MIGRATION + ONLINE END-TO-END =========
+device,route,heads,dim,tokens,runs,samples_per_run,growth_events,scalar_gpu_submissions,bulk_gpu_submissions,migration_p50_us,total_p50_us,total_p95_us,migration_spread_pct,total_spread_pct,max_abs_error
+NVIDIA,cpu_calls,1,16,9,4,7,1,0,0,192.939,747.417,1568.447,7.4,5.7,2.98023224e-08
+NVIDIA,cpu_calls,4,64,65,4,7,4,0,0,15940.927,21449.486,28379.266,10.0,12.2,2.98023224e-08
+NVIDIA,cpu_calls,8,128,127,4,7,4,0,0,69463.429,99469.321,104865.087,11.9,13.3,4.47034836e-08
+NVIDIA,gpu_calls,1,16,9,4,7,1,6,0,411.999,975.975,1845.685,6.6,7.1,2.98023224e-08
+NVIDIA,gpu_calls,4,64,65,4,7,4,96,0,4545.646,10597.997,15532.489,15.1,14.8,2.98023224e-08
+NVIDIA,gpu_calls,8,128,127,4,7,4,192,0,11408.935,41068.132,49255.874,29.3,26.8,4.47034836e-08
+NVIDIA,cpu_regions,1,16,9,4,7,1,0,0,200.657,761.071,1553.012,4.7,3.1,2.98023224e-08
+NVIDIA,cpu_regions,4,64,65,4,7,4,0,0,16160.579,21925.006,32613.241,11.2,9.1,2.98023224e-08
+NVIDIA,cpu_regions,8,128,127,4,7,4,0,0,65352.929,91649.638,96853.058,10.2,9.0,4.47034836e-08
+NVIDIA,gpu_regions,1,16,9,4,7,1,0,1,217.873,761.664,1549.449,3.8,2.6,2.98023224e-08
+NVIDIA,gpu_regions,4,64,65,4,7,4,0,4,1171.289,6751.681,8770.122,5.4,12.9,2.98023224e-08
+NVIDIA,gpu_regions,8,128,127,4,7,4,0,4,1987.570,27291.091,29274.503,7.0,18.9,4.47034836e-08
+AMD,cpu_calls,1,16,9,4,7,1,0,0,67.677,695.769,1304.862,12.3,11.4,2.23517418e-08
+AMD,cpu_calls,4,64,65,4,7,4,0,0,4326.584,13917.141,14723.328,1.7,2.0,2.98023224e-08
+AMD,cpu_calls,8,128,127,4,7,4,0,0,17007.134,96102.648,169828.540,1.2,2.8,2.98023224e-08
+AMD,gpu_calls,1,16,9,4,7,1,6,0,412.000,1065.024,1567.852,60.2,64.3,2.23517418e-08
+AMD,gpu_calls,4,64,65,4,7,4,96,0,5841.007,15139.485,18572.611,16.5,9.3,2.98023224e-08
+AMD,gpu_calls,8,128,127,4,7,4,192,0,12281.610,88462.863,243357.919,18.3,3.3,2.98023224e-08
+AMD,cpu_regions,1,16,9,4,7,1,0,0,71.239,688.644,1271.023,63.3,12145.3,2.23517418e-08
+AMD,cpu_regions,4,64,65,4,7,4,0,0,4271.374,13905.266,17171.578,1.9,3.1,2.98023224e-08
+AMD,cpu_regions,8,128,127,4,7,4,0,0,16854.565,95403.329,237527.569,1.9,2.5,2.98023224e-08
+AMD,gpu_regions,1,16,9,4,7,1,0,1,118.138,733.763,1583.288,12.1,82.2,2.23517418e-08
+AMD,gpu_regions,4,64,65,4,7,4,0,4,866.741,10291.073,11763.346,9.2,2.3,2.98023224e-08
+AMD,gpu_regions,8,128,127,4,7,4,0,4,1833.218,78061.362,81987.829,4.0,7.3,2.98023224e-08
+
+device,heads,dim,tokens,cpu_calls_total_us,gpu_calls_total_us,gpu_regions_total_us,gpu_calls_migration_us,gpu_regions_migration_us,batch_migration_speedup_x,batch_total_speedup_x,bulk_vs_cpu_total_speedup_x,cpu_regions_total_us,gpu_calls_spread_pct,gpu_regions_spread_pct
+NVIDIA,1,16,9,747.417,975.975,761.664,411.999,217.873,1.891,1.281,0.981,761.071,6.6,3.8
+NVIDIA,4,64,65,21449.486,10597.997,6751.681,4545.646,1171.289,3.881,1.570,3.177,21925.006,15.1,5.4
+NVIDIA,8,128,127,99469.321,41068.132,27291.091,11408.935,1987.570,5.740,1.505,3.645,91649.638,29.3,7.0
+AMD,1,16,9,695.769,1065.024,733.763,412.000,118.138,3.487,1.451,0.948,688.644,60.2,12.1
+AMD,4,64,65,13917.141,15139.485,10291.073,5841.007,866.741,6.739,1.471,1.352,13905.266,16.5,9.2
+AMD,8,128,127,96102.648,88462.863,78061.362,12281.610,1833.218,6.699,1.133,1.231,95403.329,18.3,4.0
+[PASS] 24 mode/shape rows, six matched GPU-copy comparisons, source validation required for all GPU cases
+IMPORTANT: migration timings include allocation, initial clearing, D2D copies, free and stale-pointer verification.
+IMPORTANT: these online Q/K/V inputs are CPU-generated; not a complete autoregressive model.
+
+========== UPSTREAM INTEGRITY =========
+RUN_DIR=[REDACTED_HOME]/kuda-lab/build/p5-26.WLlgkN
+========== P5-26 BATCHED D2D REGIONS COMPLETE ==========
