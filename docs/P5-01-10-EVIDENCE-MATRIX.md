@@ -4,6 +4,8 @@ This file is intentionally conservative. It distinguishes source/script presence
 
 ## Evidence by phase
 
+A sanitized excerpt of the retained P5-05/P5-05a/P5-05b output is available at [P5-05 run excerpt](../evidence/p5-01-10/P5-05-RUN-EXCERPT.md). It explicitly records the release-mode validation passes and the unresolved GPU ASan failures.
+
 | Phase | Material archived here | What the report supports | What it does not establish |
 |---|---|---|---|
 | P5-01 | Vulkan probe script | The script constructs and dispatches a Vulkan VectorAdd workload and checks 257 outputs. | The referenced host-build patch `$HOME/kuda-lab/patches/0001-kuda-host-build.patch` is not in this archive; a clean-room rerun of the host-build half is blocked until supplied. |
